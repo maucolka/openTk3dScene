@@ -1,16 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ConsoleApp10
+﻿
+namespace Meowukula
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            using (Class1 game = new Class1(800, 600))
+            using (Class1 game = new Class1(1920, 1080))
             {
                 game.Run(60.0, 60.0);
             }

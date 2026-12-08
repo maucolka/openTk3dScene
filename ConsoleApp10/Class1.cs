@@ -1,19 +1,13 @@
-﻿using BepuPhysics;
-using BepuPhysics.Collidables;
+﻿
 using OpenTK;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Input;
-using OpenTK.Platform.Windows;
-using StbImageSharp;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace ConsoleApp10
+namespace Meowukula
 {
     internal class Class1 : GameWindow
     {
@@ -32,7 +26,7 @@ namespace ConsoleApp10
 
         Dictionary<string, RenderObject> renderObjects = new Dictionary<string, RenderObject>()
         {
-            {"plane",new RenderObject(new Vector3(0f,0f,-2f),new Vector3(270f, 0f,0f),new float[]
+            {"plane",new RenderObject(new Vector3(0f,-0.5f,1f),new Vector3(270f, 0f,0f),new float[]
         {
              0.5f,  0.5f, 0.0f,
              0.5f, -0.5f, 0.0f,
@@ -96,18 +90,12 @@ namespace ConsoleApp10
             
             CursorGrabbed = true;
 
-            StbImage.stbi_set_flip_vertically_on_load(1);
-
-            ImageResult image = ImageResult.FromStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory, "..\\..\\textures", "image1.png")), ColorComponents.RedGreenBlueAlpha);
-
             camera = new Camera(Vector3.UnitZ * 3, Width / (float)Height);
-
-         
 
             GL.ClearColor(0.1f, 0.2f, 0.3f, 1.0f);
 
-            shader = new Shader("C:\\Users\\Acer\\source\\repos\\ConsoleApp10\\ConsoleApp10\\shaders\\shader.vert",
-               "C:\\Users\\Acer\\source\\repos\\ConsoleApp10\\ConsoleApp10\\shaders\\shader.frag");
+            shader = new Shader(Path.Combine(AppContext.BaseDirectory,"..\\..\\shaders\\shader.vert"),
+               Path.Combine(AppContext.BaseDirectory ,"..\\..\\shaders\\shader.frag"));
 
 
             shader.Use();

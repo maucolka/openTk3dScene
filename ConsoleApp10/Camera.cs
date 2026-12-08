@@ -1,7 +1,7 @@
 ﻿using OpenTK;
 using System;
 
-namespace ConsoleApp10
+namespace Meowukula
 {
     internal class Camera
     {
@@ -17,6 +17,7 @@ namespace ConsoleApp10
         { 
             this.position = position;
             this.aspectRatio = aspectRatio;
+            UpdateVectors();
         }
 
         public Matrix4 GetViewMatrix()
@@ -33,7 +34,7 @@ namespace ConsoleApp10
 
         private float yaw = -90f;
 
-        private Vector3 front = -Vector3.UnitZ;
+        private Vector3 front = Vector3.UnitZ;
         private Vector3 up = Vector3.UnitY;
         private Vector3 right = Vector3.UnitX;
 
