@@ -26,30 +26,73 @@ namespace Meowukula
 
         Dictionary<string, RenderObject> renderObjects = new Dictionary<string, RenderObject>()
         {
-            {"plane",new RenderObject(new Vector3(0f,-0.5f,1f),new Vector3(270f, 0f,0f),new float[]
-        {
-             0.5f,  0.5f, 0.0f,
-             0.5f, -0.5f, 0.0f,
-            -0.5f, -0.5f, 0.0f,
-            -0.5f,  0.5f, 0.0f,
-        }, new uint[]
-        { 0, 1, 2,
-             0, 3, 2
-        }) 
-            },
-            {"light_source",new RenderObject(position: new Vector3(1f, 1f, 1f), new Vector3(-45f), new Vector3(0.2f, 0.3f, 0.1f), new float[]
-        {
-            -0.5f, -0.5f, -0.5f,
-             0.5f, -0.5f, -0.5f,
-             0.5f,  0.5f, -0.5f,
-            -0.5f,  0.5f, -0.5f,
-        }, new uint[]
-             {0, 1, 2,
-             0, 2, 3})
-            }
+            {"cube",new RenderObject(new Vector3(0f,-0.5f,1f),new float[]
+{
+    -0.5f, -0.5f, -0.5f,
+     0.5f, -0.5f, -0.5f,
+     0.5f,  0.5f, -0.5f,
+    -0.5f,  0.5f, -0.5f,
+    -0.5f, -0.5f,  0.5f,
+     0.5f, -0.5f,  0.5f,
+     0.5f,  0.5f,  0.5f,
+    -0.5f,  0.5f,  0.5f,
+}, new uint[]
+{
+    0, 3, 2,
+    0, 2, 1,
+    0, 4, 7,
+    7, 3, 0,
+    4, 5, 6,
+    6, 7, 4,
+    7, 3, 2,
+    7, 6, 2,
+    6, 2, 1,
+    1, 5, 6,
+    4, 1, 0,
+    1, 4, 5
+})
+},
+{
+    "plane2", new RenderObject(new Vector3(-0.5f, 2f, 0.5f), new Vector3(45f, 90f, 0f), new float[]
+    {
+         0.5f,  0.5f, 0.0f,
+         0.5f, -0.5f, 0.0f,
+        -0.5f, -0.5f, 0.0f,
+        -0.5f,  0.5f, 0.0f,
+    }, new uint[]
+    {
+        0, 1, 2,
+        0, 2, 3
+    })
+},
+{
+    "light_source", new RenderObject(position: new Vector3(1f, 1f, 1f), new Vector3(-45f), new Vector3(0.2f, 0.3f, 0.1f), new float[]
+    {
+        -0.5f, -0.5f, -0.5f,
+         0.5f, -0.5f, -0.5f,
+         0.5f,  0.5f, -0.5f,
+        -0.5f,  0.5f, -0.5f,
+        -0.5f, -0.5f,  0.5f,
+         0.5f, -0.5f,  0.5f,
+         0.5f,  0.5f,  0.5f,
+        -0.5f,  0.5f,  0.5f,
+    }, new uint[]
+    {
+        0, 3, 2,
+        0, 2, 1,
+        0, 4, 7,
+        7, 3, 0,
+        4, 5, 6,
+        6, 7, 4,
+        7, 3, 2,
+        7, 6, 2,
+        6, 2, 1,
+        1, 5, 6,
+        4, 1, 0,
+        1, 4, 5
+    })
+}
         };
-
-        private int indicesLenght;
 
         Shader shader;
 
@@ -72,12 +115,12 @@ namespace Meowukula
             {
                 GL.BindVertexArray(obj.VertexArrayObject);
 
-                shader.SetVec3("light", new Vector3(0f, -1f, 0f));
-                shader.SetMatrix4("model", Matrix4.CreateRotationX(MathHelper.DegreesToRadians(obj.Rotation.X)) * Matrix4.CreateRotationY(MathHelper.DegreesToRadians(obj.Rotation.Y)) * Matrix4.CreateRotationZ(MathHelper.DegreesToRadians(obj.Rotation.Z)) * Matrix4.CreateScale(obj.Scale) * Matrix4.CreateTranslation(obj.Position));
+                shader.SetVec3("light", obj.Position - renderObjects["light_source"].Position);
+                shader.SetMatrix4("model", Matrix4.CreateScale(obj.Scale) * Matrix4.CreateRotationX(MathHelper.DegreesToRadians(obj.Rotation.X)) * Matrix4.CreateRotationY(MathHelper.DegreesToRadians(obj.Rotation.Y)) * Matrix4.CreateRotationZ(MathHelper.DegreesToRadians(obj.Rotation.Z)) * Matrix4.CreateTranslation(obj.Position));
                 shader.SetMatrix4("view", camera.GetViewMatrix());
                 shader.SetMatrix4("projection", camera.GetProjectionMatrix());
 
-                GL.DrawElements(PrimitiveType.Triangles, indicesLenght, DrawElementsType.UnsignedInt, 0);
+                GL.DrawElements(PrimitiveType.Triangles, obj.Indices.Length, DrawElementsType.UnsignedInt, 0);
             }
 
 
@@ -104,7 +147,6 @@ namespace Meowukula
             {
                 renderObject.VertexArrayObject = GL.GenVertexArray();
                 renderObject.VertexBufferObject = GL.GenBuffer();
-                renderObject.NormalBufferObject = GL.GenBuffer();
                 renderObject.ElementBufferObject = GL.GenBuffer();
                 renderObject.NormalBufferObject = GL.GenBuffer();
 
@@ -119,18 +161,22 @@ namespace Meowukula
                 GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), 0);
                 GL.EnableVertexAttribArray(0);
 
-                float[] normals = new float[renderObject.Indices.Length * 3];
+                float[] normals = new float[renderObject.Indices.Length];
                 normals = renderObject.GetNormals().SelectMany(n => new float[] { n.X, n.Y, n.Z }).ToArray();
 
+                for (int i = 0; i < renderObject.Indices.Length / 3; i++)
+                {
+                    Console.WriteLine($"{normals[i * 3]}, {normals[i * 3 + 1]}, {normals[i * 3 + 2]} name: {renderObjects.First(n => n.Value == renderObject).Key}");
+                  
+                  
+                }
                 GL.BindBuffer(BufferTarget.ArrayBuffer, renderObject.NormalBufferObject);
                 GL.BufferData(BufferTarget.ArrayBuffer, normals.Length * sizeof(float), normals, BufferUsageHint.StaticDraw);
 
                 GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, 3 * sizeof(float), 0);
                 GL.EnableVertexAttribArray(1);
 
-                GL.VertexAttribDivisor(1, 1);
-
-                indicesLenght += renderObject.Indices.Length;
+                //GL.VertexAttribDivisor(1, 1);
             }
         }
 
@@ -253,12 +299,12 @@ namespace Meowukula
 
         public Vector3[] GetNormals()
         {
-           Vector3[] n = new Vector3[Indices.Length / 3];
+           Vector3[] n = new Vector3[Indices.Length - 2];
             for(int i = 0; i < n.Length; i++)
             {
-                Vector3 v1 = new Vector3(Vertices[Indices[i * 3] * 3], Vertices[Indices[i * 3] * 3 + 1], Vertices[Indices[i * 3] * 3 + 2]);
-                Vector3 v2 = new Vector3(Vertices[Indices[i * 3 + 1] * 3], Vertices[Indices[i * 3 + 1] * 3 + 1], Vertices[Indices[i * 3 + 1] * 3 + 2]);
-                Vector3 v3 = new Vector3(Vertices[Indices[i * 3 + 2] * 3], Vertices[Indices[i * 3 + 2] * 3 + 1], Vertices[Indices[i * 3 + 2] * 3 + 2]);
+                Vector3 v1 = new Vector3(Vertices[Indices[i] * 3], Vertices[Indices[i] * 3 + 1], Vertices[Indices[i] * 3 + 2]);
+                Vector3 v2 = new Vector3(Vertices[Indices[i + 1] * 3], Vertices[Indices[i + 1] * 3 + 1], Vertices[Indices[i + 1] * 3 + 2]);
+                Vector3 v3 = new Vector3(Vertices[Indices[i + 2] * 3], Vertices[Indices[i + 2] * 3 + 1], Vertices[Indices[i  + 2] * 3 + 2]);
                 n[i] = Vector3.Normalize(Vector3.Cross(v2 - v1, v3 - v1));
             }
             return n;

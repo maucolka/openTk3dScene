@@ -82,8 +82,5 @@
     <None Include="shaders\shader.vert" />
   </ItemGroup>
   <ItemGroup />
-  <ItemGroup>
-    <Content Include="textures\image1.png" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
